@@ -1,0 +1,61 @@
+version: "2"
+name: "Devrev-ticket-export-to-google-sheet"
+description: "Append DevRev ticket data to a Google Sheet via Google Sheets API"
+
+service_account:
+  display_name: "Google Sheets Ticket Exporter"
+
+keyrings:
+  organization:
+    - name: google_sa_private_key
+      display_name: "Google Service Account Private Key From Json File"
+      description: "Private key of the google service account"
+      types:
+        - snap_in_secret
+
+event_sources:
+  organization:
+    - name: devrev-webhook
+      display_name: DevRev
+      type: devrev-webhook
+      config:
+        event_types:
+          - work_created
+
+inputs:
+  organization:
+    - name: google_sa_email
+      description: "Google Service Account Email From Json File"
+      field_type: text
+      is_required: true
+      default_value: ""
+      ui:
+        display_name: "Email of the google service account"
+
+    - name: spreadsheet_id
+      description: "ID from the Sheet URL (between /d/ and /edit)"
+      field_type: text
+      is_required: true
+      default_value: ""
+      ui:
+        display_name: "Google Spreadsheet ID"
+
+    - name: sheet_name
+      description: "e.g. Tickets"
+      field_type: text
+      is_required: true
+      default_value: ""
+      ui:
+        display_name: "Sheet Name (tab)"
+
+functions:
+  - name: on_work_creation
+    description: "Append ticket info to Google Sheets."
+
+automations:
+  - name: push_ticket_to_sheet_on_create
+    description: "Push ticket to Google Sheet when created"
+    source: devrev-webhook
+    event_types:
+      - work_created
+    function: on_work_creation
